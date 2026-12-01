@@ -156,6 +156,22 @@ export class UserController {
 }
 ```
 
+`@AllowAnonymous()` still reads the session, so `@Session()` is filled in when the caller is signed in, and the request fails if the session cannot be read (for example, the database is down). For routes that must answer without calling Better Auth at all, such as health probes, use `@SkipAuth()`. The session is never read there, so `@Session()` is `undefined`, and `@SkipAuth()` wins over every other auth decorator.
+
+```ts title="health.controller.ts"
+import { Controller, Get } from "@nestjs/common";
+import { SkipAuth } from "@thallesp/nestjs-better-auth";
+
+@SkipAuth() // The AuthGuard never calls Better Auth for these routes
+@Controller("health")
+export class HealthController {
+  @Get("ready")
+  async ready() {
+    return { status: "ok" };
+  }
+}
+```
+
 Alternatively, use as a class decorator for an entire controller:
 
 ```ts title="app.controller.ts"

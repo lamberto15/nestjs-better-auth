@@ -138,6 +138,14 @@ export class AuthGuard implements CanActivate {
 	 * @returns True if the request is authorized to proceed, throws an error otherwise
 	 */
 	async canActivate(context: ExecutionContext): Promise<boolean> {
+		// Checked before the session is read: a @SkipAuth() route must answer even when Better Auth cannot
+		const skipAuth = this.reflector.getAllAndOverride<boolean>("SKIP_AUTH", [
+			context.getHandler(),
+			context.getClass(),
+		]);
+
+		if (skipAuth) return true;
+
 		const request = await getRequestFromContext(context);
 		const session: UserSession | null = await this.options.auth.api.getSession({
 			headers: fromNodeHeaders(

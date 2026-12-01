@@ -23,6 +23,15 @@ export const AllowAnonymous = (): CustomDecorator<string> =>
 	SetMetadata("PUBLIC", true);
 
 /**
+ * Makes the AuthGuard skip a route or controller without calling Better Auth.
+ * The session is never read, so `@Session()` is undefined and the route keeps
+ * answering when the session cannot be read (e.g. the database is down).
+ * Wins over every other auth decorator.
+ */
+export const SkipAuth = (): CustomDecorator<string> =>
+	SetMetadata("SKIP_AUTH", true);
+
+/**
  * Marks a route or controller as having optional authentication.
  * When applied, the AuthGuard allows the request to proceed
  * even if no session is present.

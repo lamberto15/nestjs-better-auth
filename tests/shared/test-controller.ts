@@ -5,6 +5,7 @@ import {
 	RequireActiveOrg,
 	Roles,
 	OrgRoles,
+	SkipAuth,
 } from "../../src/decorators.ts";
 import type { UserSession } from "../../src/auth-guard.ts";
 import type { Request as ExpressRequest } from "express";
@@ -21,6 +22,12 @@ export class TestController {
 	@Get("public")
 	public() {
 		return { ok: true };
+	}
+
+	@SkipAuth()
+	@Get("skip-auth")
+	skipAuth(@Request() req: { session?: unknown }) {
+		return { hasSession: "session" in req };
 	}
 
 	@OptionalAuth()

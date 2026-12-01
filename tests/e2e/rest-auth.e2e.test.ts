@@ -32,6 +32,23 @@ describe("rest auth e2e", () => {
 		});
 	});
 
+	it("should answer a @SkipAuth() route without reading the session", async () => {
+		const getSessionSpy = vi
+			.spyOn(testSetup.auth.api, "getSession")
+			.mockRejectedValue(new Error("database is down"));
+
+		try {
+			const response = await request(testSetup.app.getHttpServer())
+				.get("/test/skip-auth")
+				.expect(200);
+
+			expect(response.body).toEqual({ hasSession: false });
+			expect(getSessionSpy).not.toHaveBeenCalled();
+		} finally {
+			getSessionSpy.mockRestore();
+		}
+	});
+
 	it("should be able to access an optional protected route without auth", async () => {
 		const response = await request(testSetup.app.getHttpServer())
 			.get("/test/optional")
